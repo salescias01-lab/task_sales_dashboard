@@ -89,7 +89,8 @@ user_mapping = {
     171363: "Reza",
     222919: "Cantika",
     233929: "Rahma",
-    251373: "Naim"
+    251373: "Naim",
+    318824: "Fildza"
 }
 
 df_final["user_full_name"] = df_final["user_id"].map(user_mapping)
