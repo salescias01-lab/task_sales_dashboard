@@ -30,15 +30,26 @@ headers = {
 }
 
 # === 3. LAKUKAN REQUEST KE API ===
-response = requests.get(url, headers=headers)
-
-# === 4. CEK HASILNYA ===
+response = requests.get(url, headers=headers, timeout=30)
 content_type = response.headers.get("Content-Type", "")
 
-if response.status_code == 200 and "application/json" in content_type:
-    data = response.json()
-    
-    # Ubah ke DataFrame untuk tampilan tabel
+if response.status_code != 200 or "application/json" not in content_type:
+    try:
+        my_ip = requests.get("https://api.ipify.org", timeout=10).text
+    except Exception:
+        my_ip = "tidak terdeteksi"
+
+    # Tercatat di log Streamlit Cloud
+    print(f"[QONTAK] status={response.status_code} content_type={content_type} ip={my_ip}")
+    print(f"[QONTAK] body={response.text[:500]}")
+
+    # Tampil di layar
+    st.error(f"Gagal ambil data Qontak — status {response.status_code}, Content-Type: {content_type}")
+    st.info(f"IP publik server Streamlit saat ini: {my_ip}")
+    st.code(response.text[:500])
+    st.stop()
+
+data = response.json()
 df = json_normalize(data["response"])
 
 # =============================
